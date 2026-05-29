@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>環境フレームワーク診断テスト | 16 Sustainabilities</title>
+    <style>
+        body {
+            font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+            background-color: #f4f7f5;
+            color: #2b2d42;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        
+        .screen {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+            margin-top: 20px;
+        }
+        
+        /* Welcome Screen */
+        .welcome-title {
+            font-size: 2.2rem;
+            color: #1b4332;
+            text-align: center;
+            margin-bottom: 10px;
+            font-weight: 800;
+        }
+        .welcome-subtitle {
+            font-size: 1.1rem;
+            color: #40916c;
+            text-align: center;
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
+        .welcome-desc {
+            line-height: 1.8;
+            color: #4a5568;
+            margin-bottom: 40px;
+            background: #f8faf9;
+            padding: 25px;
+            border-radius: 12px;
+            border-left: 5px solid #40916c;
+        }
+        
+        /* Quiz Screen Header */
+        .progress-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(5px);
+            box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+            z-index: 100;
+            padding: 12px 20px;
+            box-sizing: border-box;
+        }
+        .progress-container {
+            max-width: 700px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+        .progress-bar-bg {
+            flex-grow: 1;
+            height: 8px;
+            background-color: #edf2f7;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #40916c, #2d6a4f);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+        #progress-text {
+            font-size: 0.85rem;
+            color: #718096;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        
+        /* Question Card */
+        .quiz-padding {
+            padding-top: 40px;
+        }
+        .question-card {
+            padding: 35px 0;
+            border-bottom: 1px solid #edf2f7;
+            text-align: center;
+            animation: fadeIn 0.5s ease;
+        }
+        .question-card:last-child {
+            border-bottom: none;
+        }
+        .question-text {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 28px;
+            line-height: 1.6;
+            color: #1a202c;
+        }
+        
+        /* Options Style */
+        .options-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 22px;
+        }
+        .label-agree { color: #2d6a4f; font-weight: 700; font-size: 0.9rem; }
+        .label-disagree { color: #6b21a8; font-weight: 700; font-size: 0.9rem; }
+        
+        .option-circles {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+        }
+        .option-circles input[type="radio"] {
+            display: none;
+        }
+        .circle {
+            display: block;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+            box-sizing: border-box;
+        }
+        
+        /* 16personalities-like sizes and styles */
+        .agree-max { width: 44px; height: 44px; border: 3px solid #40916c; background-color: #f0fdf4; }
+        .agree-mid { width: 34px; height: 34px; border: 3px solid #40916c; background-color: #f0fdf4; opacity: 0.75; }
+        .neutral { width: 26px; height: 26px; border: 3px solid #a0aec0; background-color: #f7fafc; }
+        .disagree-mid { width: 34px; height: 34px; border: 3px solid #9f7aea; background-color: #faf5ff; opacity: 0.75; }
+        .disagree-max { width: 44px; height: 44px; border: 3px solid #9f7aea; background-color: #faf5ff; }
+        
+        /* Checked Interactions */
+        input[type="radio"]:checked + .agree-max { background-color: #40916c; transform: scale(1.12); border-color: #2d6a4f; }
+        input[type="radio"]:checked + .agree-mid { background-color: #40916c; opacity: 1; transform: scale(1.12); border-color: #2d6a4f; }
+        input[type="radio"]:checked + .neutral { background-color: #a0aec0; transform: scale(1.12); border-color: #718096; }
+        input[type="radio"]:checked + .disagree-mid { background-color: #9f7aea; opacity: 1; transform: scale(1.12); border-color: #6b21a8; }
+        input[type="radio"]:checked + .disagree-max { background-color: #9f7aea; transform: scale(1.12); border-color: #6b21a8; }
+        
+        /* Buttons */
+        .btn-wrapper {
+            text-align: center;
+            margin-top: 40px;
+        }
+        .btn {
+            display: inline-block;
+            background: linear-gradient(135deg, #1b4332, #2d6a4f);
+            color: white;
+            padding: 15px 40px;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 15px rgba(27, 67, 50, 0.2);
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(27, 67, 50, 0.3);
+            background: linear-gradient(135deg, #2d6a4f, #40916c);
+        }
+        .btn:disabled {
+            background: #cbd5e1 !important;
+            color: #94a3b8;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+        
+        /* Result Screen */
+        .result-header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+        .result-code {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: #a0aec0;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+        }
+        .result-title {
+            font-size: 3.5rem;
+            margin: 5px 0 0 0;
+            color: #1b4332;
+            font-weight: 900;
+        }
+        .result-fullname {
+            font-size: 1.2rem;
+            color: #4a5568;
+            margin: 5px 0 20px 0;
+            font-weight: 600;
+        }
+        
+        /* New Image Styles */
+        .result-image-wrapper {
+            margin: 25px auto;
+            max-width: 400px;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(27, 67, 50, 0.15);
+        }
+        .result-image-wrapper img {
+            width: 100%;
+            height: auto;
+            display: block;
+            object-fit: cover;
+        }
+
+        .result-badge {
+            display: inline-block;
+            background-color: #e8f5e9;
+            border-left: 5px solid #40916c;
+            padding: 12px 24px;
+            border-radius: 0 10px 10px 0;
+            margin-bottom: 10px;
+        }
+        .result-catch {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #1b4332;
+            margin: 0;
+        }
+        
+        .section-title {
+            font-size: 1.2rem;
+            border-bottom: 2px solid #edf2f7;
+            padding-bottom: 8px;
+            color: #1b4332;
+            margin-top: 40px;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+        .result-desc {
+            line-height: 1.9;
+            font-size: 1.05rem;
+            color: #2d3748;
+        }
+        
+        /* Profile Bars */
+        .axis-bar-wrapper {
+            margin-bottom: 28px;
+        }
+        .axis-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.95rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #4a5568;
+        }
+        .bar-container {
+            display: flex;
+            height: 26px;
+            background-color: #edf2f7;
+            border-radius: 13px;
+            overflow: hidden;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: white;
+            line-height: 26px;
+            text-align: center;
+        }
+        .bar-left {
+            background: linear-gradient(90deg, #2d6a4f, #40916c);
+            transition: width 0.6s cubic-bezier(0.1, 0.8, 0.2, 1);
+            border-right: 1px solid white;
+        }
+        .bar-right {
+            background: linear-gradient(90deg, #9f7aea, #805ad5);
+            transition: width 0.6s cubic-bezier(0.1, 0.8, 0.2, 1);
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Mobile Responsive */
+        @media (max-width: 600px) {
+            .options-container {
+                flex-direction: column;
+                gap: 12px;
+            }
+            .label-agree, .label-disagree {
+                font-size: 0.85rem;
+            }
+            .option-circles {
+                gap: 10px;
+            }
+            .agree-max, .disagree-max { width: 38px; height: 38px; }
+            .agree-mid, .disagree-mid { width: 30px; height: 30px; }
+            .neutral { width: 22px; height: 22px; }
+            .screen { padding: 25px 15px; }
+            .result-title { font-size: 2.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div id="welcome-screen" class="screen">
+            <h1 class="welcome-title">🌍 16 Sustainabilities</h1>
+            <p class="welcome-subtitle">~ サステナビリティの世界におけるあなたのタイプは？ ~</p>
+            <div class="welcome-desc">
+                この診断は、16personalitiesの仕組みをモチーフにしたお遊びゲームです。
+                16問の質問に答えることで、あなたの「サステナビリティに対する価値観や思考アプローチ」を分析し、
+                世界的な16個の環境関連フレームワーク、報告ルール、イニシアチブの中から、最も性格が近いタイプを導き出します。
+            </div>
+            <div class="btn-wrapper">
+                <button id="start-btn" class="btn">診断をスタートする</button>
+            </div>
+        </div>
+
+        <div id="quiz-screen" class="quiz-padding" style="display: none;">
+            <div class="progress-header">
+                <div class="progress-container">
+                    <div class="progress-bar-bg">
+                        <div id="progress-bar-fill" class="progress-bar-fill"></div>
+                    </div>
+                    <div id="progress-text">進捗状況: 0 / 16</div>
+                </div>
+            </div>
+            
+            <div class="screen">
+                <div id="questions-container">
+                    </div>
+                <div class="btn-wrapper">
+                    <button id="submit-btn" class="btn" disabled>診断結果を見る</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="result-screen" class="screen" style="display: none;">
+            <div class="result-header">
+                <div id="result-code" class="result-code"></div>
+                <h1 id="result-title" class="result-title"></h1>
+                <p id="result-fullname" class="result-fullname"></p>
+                
+                <div class="result-image-wrapper">
+                    <img id="result-image" src="" alt="Result Image">
+                </div>
+
+                <div class="result-badge">
+                    <p id="result-catch" class="result-catch"></p>
+                </div>
+            </div>
+            
+            <div>
+                <div class="section-title">🌿 あなたの特性解説</div>
+                <p id="result-desc" class="result-desc"></p>
+            </div>
+
+            <div>
+                <div class="section-title">📊 分析プロファイル（4つの偏り）</div>
+                
+                <div class="axis-bar-wrapper">
+                    <div class="axis-labels"><span>財務的影響 (F)</span><span>環境インパクト (D)</span></div>
+                    <div class="bar-container">
+                        <div id="bar1-left" class="bar-left"></div>
+                        <div id="bar1-right" class="bar-right"></div>
+                    </div>
+                </div>
+                
+                <div class="axis-bar-wrapper">
+                    <div class="axis-labels"><span>環境特化 (E)</span><span>ESG全般 (A)</span></div>
+                    <div class="bar-container">
+                        <div id="bar2-left" class="bar-left"></div>
+                        <div id="bar2-right" class="bar-right"></div>
+                    </div>
+                </div>
+                
+                <div class="axis-bar-wrapper">
+                    <div class="axis-labels"><span>厳密ルール (S)</span><span>汎用原則 (V)</span></div>
+                    <div class="bar-container">
+                        <div id="bar3-left" class="bar-left"></div>
+                        <div id="bar3-right" class="bar-right"></div>
+                    </div>
+                </div>
+                
+                <div class="axis-bar-wrapper">
+                    <div class="axis-labels"><span>市場主導 (M)</span><span>政策・科学 (P)</span></div>
+                    <div class="bar-container">
+                        <div id="bar4-left" class="bar-left"></div>
+                        <div id="bar4-right" class="bar-right"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="btn-wrapper">
+                <button id="restart-btn" class="btn">もう一度診断する</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA SECTION ---
+        const questions = [
+            // 軸1: マテリアリティ F vs D
+            { id: 1, text: "企業のサステナビリティ活動は、最終的に「企業の利益や企業価値（株価）」に繋がってこそ意味があると思う。", axis: 1, direction: 1 },
+            { id: 2, text: "企業が自社の利益だけでなく、「社会や自然環境に対してどのような影響（インパクト）を与えているか」を何よりも重視して評価すべきだ。", axis: 1, direction: -1 },
+            { id: 3, text: "何かリスクを考えるとき、自分の財布（自社）への影響よりも、周りの環境への影響のほうが気になってしまうタイプだ。", axis: 1, direction: -1 },
+            { id: 4, text: "数字に表れない曖昧な「社会貢献」よりも、明確な「財務的リターン」に直結するロジックやストーリーのほうが納得できる。", axis: 1, direction: 1 },
+            
+            // 軸2: 対象範囲 E vs A
+            { id: 5, text: "サステナビリティの課題の中でも、気候変動や生物多様性など「地球環境（E）」に関するニュースに最も強い関心がある。", axis: 2, direction: 1 },
+            { id: 6, text: "環境問題だけでなく、人権問題や働きがい（S）、企業の不正防止（G）など、幅広いテーマに目配りすることが重要だ。", axis: 2, direction: -1 },
+            { id: 7, text: "専門性を極めるなら、広く浅く学ぶよりも、一つの分野（例えば気候変動分野など）に特化して深く掘り下げたい。", axis: 2, direction: 1 },
+            { id: 8, text: "物事を判断する際は、一部の事象だけを見るのではなく、全体像（ESGすべて）のバランスを俯瞰して捉えるのが得意だ。", axis: 2, direction: -1 },
+            
+            // 軸3: 基準の性質 S vs V
+            { id: 9, text: "評価基準は、誰がやっても同じ結果になるように、細部まで「絶対的なグローバルスタンダード」として厳格に統一されるべきだ。", axis: 3, direction: 1 },
+            { id: 10, text: "完璧な一つのルールを全員に押し付けるより、各国の実情や各業界の状況に合わせて柔軟に使える「汎用性の高いフレームワーク」のほうが現実的だ。", axis: 3, direction: -1 },
+            { id: 11, text: "多少の矛盾があったとしても、既存の様々な良い取り組みを「上手くつなぎ合わせる」ような、包容力のあるアプローチが好きだ。", axis: 3, direction: -1 },
+            { id: 12, text: "曖昧な表現を許さず、網羅的かつ詳細に決められた厳密なルール（マニュアル）があるほうが安心して動ける。", axis: 3, direction: 1 },
+            
+            // 軸4: 推進アプローチ M vs P
+            { id: 13, text: "世の中のサステナビリティを前に進める最大の原動力は、投資家のお金など「金融市場・マーケット」の力だと思う。", axis: 4, direction: 1 },
+            { id: 14, text: "単に情報を開示（レポート）するだけでなく、科学的根拠に基づいた「具体的な削減目標」や「直接的なアクション」を企業に課すべきだ。", axis: 4, direction: -1 },
+            { id: 15, text: "努力しない者（フリーライダー）を許さないために、国境を越えた厳格な政策（税金や関税など）の介入が必要不可欠だ。", axis: 4, direction: -1 },
+            { id: 16, text: "まずは企業の内部情報を「透明化（情報開示）」させることが、すべての改善に向けた第一歩だと信じている。", axis: 4, direction: 1 }
+        ];
+
+        // 画像URLを追加（プレースホルダーを利用）
+        const resultsData = {
+            "FESM": { title: "TCFD", fullName: "気候関連財務情報開示タスクフォース", catch: "気候リスクを先読みする未来の戦略家", desc: "企業の財務に与える気候変動のリスクと機会を鋭く分析し、市場に開示する開拓者。先を見据えたシナリオ分析が得意で、環境問題をビジネスの存続に関わる戦略としてロジカルに捉えるタイプです。", img: "https://placehold.co/600x400/1b4332/ffffff?text=TCFD" },
+            "FESP": { title: "CBAM", fullName: "炭素国境調整措置", catch: "国境を越えてルールを課す厳格な門番", desc: "環境規制の緩い国からの輸入品に炭素価格（関税）を課す、公平性と規律を重んじるタイプ。フリーライダーを許さず、強力な経済的規制アプローチによって、グローバル市場全体の脱炭素化を強制的に前進させます。", img: "https://placehold.co/600x400/1b4332/ffffff?text=CBAM" },
+            "FEVM": { title: "CDSB", fullName: "気候変動開示基準委員会", catch: "既存の枠組みを環境に繋げる架け橋", desc: "気候変動情報を企業の主要な財務報告書に組み込むための柔軟なフレームワーク。これまでの伝統的な仕組みをリスペクトしつつ、実務的な統合をスマートに進める、縁の下の力持ちのような調整役です。", img: "https://placehold.co/600x400/1b4332/ffffff?text=CDSB" },
+            "FEVP": { title: "TNFD", fullName: "自然関連財務情報開示タスクフォース", catch: "自然資本の価値を信じるエコロジスト", desc: "気候だけでなく、生物多様性や自然資本のリスクをいち早く捉える先駆者。企業の活動が自然にいかに依存し、影響を与えているかという美しい循環を可視化し、リスク管理と自然回復（ネイチャーポジティブ）を両立させます。", img: "https://placehold.co/600x400/1b4332/ffffff?text=TNFD" },
+            "FASM": { title: "IFRS", fullName: "国際財務報告基準", catch: "世界のビジネスを統べる現実主義者", desc: "グローバルな財務報告の最高峰ルール。数字に基づいた客観的かつ厳格な評価を好み、世界中の経済活動を一つの言語で語ることを目指します。サステナビリティも財務の文脈で一元管理しようとする超現実派です。", img: "https://placehold.co/600x400/2d6a4f/ffffff?text=IFRS" },
+            "FASP": { title: "ISSB", fullName: "国際サステナビリティ基準審議会", catch: "世界統一のルールを目指す完璧主義のリーダー", desc: "バラバラだった世界のサステナビリティ開示基準を一つに統合する新時代のリーダー。高い倫理観と厳格な国際連携で、企業の非財務情報を財務情報と同等のクオリティまで引き上げることに情熱を燃やします。", img: "https://placehold.co/600x400/2d6a4f/ffffff?text=ISSB" },
+            "FAVM": { title: "IIRC", fullName: "国際統合報告評議会", catch: "企業の価値創造をドラマにするストーリーテラー", desc: "財務だけでなく、製造、知的、人間、社会、自然という6つの資本を調和させ、中長期的な企業の成長を1つの美しい物語（統合報告）として紡ぎ出す俯瞰型の知性派。全体像をドラマチックに伝えるのが得意です。", img: "https://placehold.co/600x400/2d6a4f/ffffff?text=IIRC" },
+            "FAVP": { title: "SASB", fullName: "サステナビリティ会計基準審議会", catch: "業界の核心を突くシャープなアナリスト", desc: "全77の業界ごとに異なる「本当に重要なサステナビリティ課題（マテリアリティ）」を的確に特定。投資家が最も必要とする情報をピンポイントで提供し、実務的かつ具体的なデータで企業を変革する専門家です。", img: "https://placehold.co/600x400/2d6a4f/ffffff?text=SASB" },
+            "DESM": { title: "SFDR", fullName: "サステナブルファイナンス開示規則", catch: "グリーンウォッシュを許さない金融界の番人", desc: "投資マネーが本当にサステナブルかを厳しくチェックする欧州の開示規則。見せかけの「エコ」や誇大広告を絶対に見抜き、投資家に対してそのファンドが社会に与える実質的な負の影響まで開示させる厳しい正義の味方です。", img: "https://placehold.co/600x400/40916c/ffffff?text=SFDR" },
+            "DESP": { title: "GHGP", fullName: "温室効果ガスプロトコル", catch: "見えない排出量をすべて可視化する計量マニア", desc: "Scope 1からScope 3まで、サプライチェーン全体の温室効果ガス排出量を徹底的に測定・計算する世界のデファクトスタンダード。データとロジックを何より愛し、曖昧さを排して数字で世界を証明するストイックな性格です。", img: "https://placehold.co/600x400/40916c/ffffff?text=GHGP" },
+            "DEVM": { title: "SBTi", fullName: "科学的根拠に基づく目標イニシアチブ", catch: "1.5℃目標に挑むストイックなアスリート", desc: "科学的な知見（パリ協定）に基づき、企業に対して「本当に地球を救うために必要な」野心的な排出削減目標を求めるイニシアチブ。高い目標を掲げ、市場での圧倒的な信頼性を武器に、有言実行で背中を見せるタイプです。", img: "https://placehold.co/600x400/40916c/ffffff?text=SBTi" },
+            "DEVP": { title: "IPCC", fullName: "気候変動に関する政府間パネル", catch: "世界の知性を集約する最高峰の頭脳集団", desc: "世界中の数千人の科学者の論文をまとめ、地球温暖化のファクトを国際社会に突きつける科学の権威。感情論を一切排除し、膨大なデータとピアレビューされた科学的根拠のみで政策提言を行う、究極の研究者肌です。", img: "https://placehold.co/600x400/40916c/ffffff?text=IPCC" },
+            "DASM": { title: "ESRS", fullName: "欧州サステナビリティ報告基準", catch: "妥協なき網羅性を追求する超実務家", desc: "EUのCSRDに基づく、極めて詳細で広範なサステナビリティ報告基準。環境・社会・ガバナンスの全方位にわたり、何百もの開示項目を正確に処理し、一分の隙もない完璧なサステナビリティ報告書を作り上げる実力派です。", img: "https://placehold.co/600x400/52b788/ffffff?text=ESRS" },
+            "DASP": { title: "CSRD", fullName: "企業サステナビリティ報告指令", catch: "ダブルマテリアリティを掲げる絶対的ルールメーカー", desc: "欧州から世界に影響を及ぼすサステナビリティ報告の大改革指令。企業への財務影響と、企業が地球に与えるインパクトの両方を強制的に開示させる、圧倒的な権限と強い正義感を持ったルールメーカーです。", img: "https://placehold.co/600x400/52b788/ffffff?text=CSRD" },
+            "DAVM": { title: "NFRD", fullName: "非財務情報開示指令", catch: "サステナビリティ開示の礎を築いたレジェンド", desc: "欧州における非財務情報開示の先駆けとなった規制。現在の厳しい巨大規制（CSRDなど）に道を譲りつつも、企業の社会的責任を開示することを世界的な「当たり前」に変えた、歴史的な功労者・開拓者です。", img: "https://placehold.co/600x400/52b788/ffffff?text=NFRD" },
+            "DAVP": { title: "UNEP", fullName: "国連環境計画", catch: "地球全体の未来を見守る博愛主義のリーダー", desc: "国連の立場から地球環境問題の総合的な調整を行うグローバルリーダー。目先の利害関係にとらわれず、地球全体の持続可能な発展と人類の共生のために、私たちが歩むべき王道を優しく、時に力強く示します。", img: "https://placehold.co/600x400/52b788/ffffff?text=UNEP" }
+        };
+
+        // --- CORE APPLICATION LOGIC ---
+        function init() {
+            renderQuestions();
+            setupEventListeners();
+        }
+
+        function renderQuestions() {
+            const container = document.getElementById('questions-container');
+            container.innerHTML = '';
+            
+            questions.forEach((q, index) => {
+                const card = document.createElement('div');
+                card.className = 'question-card';
+                card.innerHTML = `
+                    <p class="question-text">${index + 1}. ${q.text}</p>
+                    <div class="options-container">
+                        <span class="label-agree">同意</span>
+                        <div class="option-circles">
+                            <input type="radio" id="q${q.id}-o1" name="q${q.id}" value="2"><label for="q${q.id}-o1" class="circle agree-max" title="強くそう思う"></label>
+                            <input type="radio" id="q${q.id}-o2" name="q${q.id}" value="1"><label for="q${q.id}-o2" class="circle agree-mid" title="ややそう思う"></label>
+                            <input type="radio" id="q${q.id}-o3" name="q${q.id}" value="0"><label for="q${q.id}-o3" class="circle neutral" title="どちらともいえない"></label>
+                            <input type="radio" id="q${q.id}-o4" name="q${q.id}" value="-1"><label for="q${q.id}-o4" class="circle disagree-mid" title="ややそう思わない"></label>
+                            <input type="radio" id="q${q.id}-o5" name="q${q.id}" value="-2"><label for="q${q.id}-o5" class="circle disagree-max" title="全くそう模わない"></label>
+                        </div>
+                        <span class="label-disagree">不同意</span>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function setupEventListeners() {
+            document.getElementById('start-btn').addEventListener('click', () => {
+                document.getElementById('welcome-screen').style.display = 'none';
+                document.getElementById('quiz-screen').style.display = 'block';
+                window.scrollTo(0, 0);
+            });
+
+            document.getElementById('questions-container').addEventListener('change', () => {
+                updateProgressBar();
+            });
+
+            document.getElementById('submit-btn').addEventListener('click', () => {
+                if (validateAnswers()) {
+                    calculateResult();
+                }
+            });
+
+            document.getElementById('restart-btn').addEventListener('click', () => {
+                document.getElementById('result-screen').style.display = 'none';
+                document.getElementById('welcome-screen').style.display = 'block';
+                renderQuestions();
+                updateProgressBar();
+                window.scrollTo(0, 0);
+            });
+        }
+
+        function getAnsweredCount() {
+            let count = 0;
+            questions.forEach(q => {
+                if (document.querySelector(`input[name="q${q.id}"]:checked`)) {
+                    count++;
+                }
+            });
+            return count;
+        }
+
+        function updateProgressBar() {
+            const answeredCount = getAnsweredCount();
+            const percent = (answeredCount / questions.length) * 100;
+            document.getElementById('progress-bar-fill').style.width = percent + '%';
+            document.getElementById('progress-text').innerText = `進捗状況: ${answeredCount} / ${questions.length}`;
+            
+            const submitBtn = document.getElementById('submit-btn');
+            if (answeredCount === questions.length) {
+                submitBtn.removeAttribute('disabled');
+            } else {
+                submitBtn.setAttribute('disabled', 'true');
+            }
+        }
+
+        function validateAnswers() {
+            return getAnsweredCount() === questions.length;
+        }
+
+        function calculateResult() {
+            let scores = { 1: 0, 2: 0, 3: 0, 4: 0 };
+            
+            questions.forEach(q => {
+                const checkedOpt = document.querySelector(`input[name="q${q.id}"]:checked`);
+                if (checkedOpt) {
+                    const val = parseInt(checkedOpt.value);
+                    scores[q.axis] += val * q.direction;
+                }
+            });
+
+            // 割合計算：最大スコアは+8、最小は-8。0〜100%にマッピング
+            const p1 = ((scores[1] + 8) / 16) * 100;
+            const p2 = ((scores[2] + 8) / 16) * 100;
+            const p3 = ((scores[3] + 8) / 16) * 100;
+            const p4 = ((scores[4] + 8) / 16) * 100;
+
+            // スコアが0以上の場合は左側（F/E/S/M）、0未満は右側（D/A/V/P）
+            const code1 = scores[1] >= 0 ? 'F' : 'D';
+            const code2 = scores[2] >= 0 ? 'E' : 'A';
+            const code3 = scores[3] >= 0 ? 'S' : 'V';
+            const code4 = scores[4] >= 0 ? 'M' : 'P';
+            
+            const resultCode = `${code1}${code2}${code3}${code4}`;
+            showResult(resultCode, p1, p2, p3, p4);
+        }
+
+        function showResult(code, p1, p2, p3, p4) {
+            const data = resultsData[code];
+            if (!data) return;
+
+            document.getElementById('quiz-screen').style.display = 'none';
+            document.getElementById('result-screen').style.display = 'block';
+            window.scrollTo(0, 0);
+
+            document.getElementById('result-code').innerText = code;
+            document.getElementById('result-title').innerText = data.title;
+            document.getElementById('result-fullname').innerText = data.fullName;
+            document.getElementById('result-catch').innerText = data.catch;
+            document.getElementById('result-desc').innerText = data.desc;
+            
+            // 画像のセット
+            document.getElementById('result-image').src = data.img;
+
+            // 各軸のバーを更新
+            updateBar('bar1', p1);
+            updateBar('bar2', p2);
+            updateBar('bar3', p3);
+            updateBar('bar4', p4);
+        }
+
+        function updateBar(barId, percentLeft) {
+            const pL = Math.round(percentLeft);
+            const pR = 100 - pL;
+            
+            const barL = document.getElementById(`${barId}-left`);
+            const barR = document.getElementById(`${barId}-right`);
+            
+            barL.style.width = pL + '%';
+            barL.innerText = pL >= 12 ? pL + '%' : '';
+            
+            barR.style.width = pR + '%';
+            barR.innerText = pR >= 12 ? pR + '%' : '';
+        }
+
+        // 起動時にクイズ初期化
+        window.onload = init;
+    </script>
+</body>
+</html>
